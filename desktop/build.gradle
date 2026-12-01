@@ -1,25 +1,22 @@
-sourceCompatibility = 1.7
-sourceSets.main.java.srcDirs = [ "src/" ]
-sourceSets.main.resources.srcDirs = ["../core/assets"]
+sourceSets.main.java.srcDirs = ['src/']
+sourceSets.main.resources.srcDirs = ['../core/assets']
 
-project.ext.mainClassName = "mysko.pilzhere.fox3d.desktop.DesktopLauncher"
-project.ext.assetsDir = new File("../core/assets")
+project.ext.mainClassName = 'mysko.pilzhere.fox3d.desktop.DesktopLauncher'
+project.ext.assetsDir = new File('../core/assets')
 
-task run(dependsOn: classes, type: JavaExec) {
+task run(type: JavaExec, dependsOn: classes) {
     main = project.mainClassName
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = project.assetsDir
-    ignoreExitValue = true
     jvmArgs = ['-XstartOnFirstThread']
 }
 
-task debug(dependsOn: classes, type: JavaExec) {
+task debug(type: JavaExec, dependsOn: classes) {
     main = project.mainClassName
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = project.assetsDir
-    ignoreExitValue = true
     debug = true
 }
 
@@ -34,7 +31,5 @@ task dist(type: Jar) {
     with jar
 }
 
-
 dist.dependsOn classes
-
-eclipse.project.name = appName + "-desktop"
+eclipse.project.name = appName + '-desktop'

@@ -20,149 +20,152 @@ import mysko.pilzhere.fox3d.screens.MainMenuScreen;
 import mysko.pilzhere.fox3d.utils.EntityManager;
 
 public class Foxenstein3D extends Game {
-	private SpriteBatch batch;
+    private SpriteBatch batch;
+    private ModelBatch modelBatch;
+    private FrameBuffer frameBuffer;
 
-	private ModelBatch mdlBatch;
+    private AssetsManager assetsManager;
+    private EntityManager entityManager;
+    private RectManager rectManager;
+    private ModelMaker modelMaker;
+    private OverlapFilterManager overlapFilterManager;
+    private MapBuilder mapBuilder;
+    private GameInputProcessor gameInput;
 
-	private FrameBuffer fbo;
+    public boolean gameIsPaused = false;
 
-	private AssetsManager assMan;
-	private EntityManager entMan;
+    private float timeSinceLaunch;
+    private float currentAmbientVolume = 0.1f;
+    private float currentSfxVolume = 0.25f;
+    private float currentMusicVolume = 0.05f;
 
-	private RectManager rectMan;
+    @Override
+    public void create() {
+        batch = new SpriteBatch();
+        modelBatch = new ModelBatch();
+        createNewMainFbo(Constants.FBO_WIDTH_ORIGINAL, Constants.FBO_HEIGHT_ORIGINAL);
 
-	private ModelMaker cellBuilder;
-	private OverlapFilterManager overlapFilterMan;
-	private MapBuilder mapBuilder;
+        assetsManager = new AssetsManager();
+        assetsManager.finishLoading();
 
-	public boolean gameIsPaused = false;
+        overlapFilterManager = new OverlapFilterManager();
+        modelMaker = new ModelMaker(this);
+        entityManager = new EntityManager();
+        rectManager = new RectManager(this);
+        mapBuilder = new MapBuilder(this);
 
-	private float timeSinceLaunch = 0;
+        gameInput = new GameInputProcessor();
+        Gdx.input.setInputProcessor(gameInput);
+        setScreen(new MainMenuScreen(this));
+    }
 
-	private float currentAmbientVolume = 0.1f;
+    public void createNewMainFbo(final int width, final int height) {
+        if (frameBuffer != null) {
+            frameBuffer.dispose();
+        }
+        frameBuffer = new FrameBuffer(Format.RGB888, width, height, true);
+        frameBuffer.getColorBufferTexture().setFilter(TextureFilter.Nearest, TextureFilter.Nearest);
+    }
 
-	private float currentSfxVolume = 0.25f;
+    @Override
+    public void dispose() {
+        // Game.dispose() safely disposes the active screen when one exists.
+        super.dispose();
+        if (batch != null) {
+            batch.dispose();
+        }
+        if (modelBatch != null) {
+            modelBatch.dispose();
+        }
+        if (frameBuffer != null) {
+            frameBuffer.dispose();
+        }
+        if (assetsManager != null) {
+            assetsManager.dispose();
+        }
+    }
 
-	private float currentMusicVolume = 0.05f;
-	private GameInputProcessor gameInput;
+    public float getAmbientVolume() {
+        return currentAmbientVolume;
+    }
 
-	@Override
-	public void create() {
-		batch = new SpriteBatch();
-		mdlBatch = new ModelBatch();
-		createNewMainFbo(Constants.FBO_WIDTH_ORIGINAL, Constants.FBO_HEIGHT_ORIGINAL);
+    public AssetsManager getAssMan() {
+        return assetsManager;
+    }
 
-		assMan = new AssetsManager();
-		assMan.finishLoading();
+    public SpriteBatch getBatch() {
+        return batch;
+    }
 
-		overlapFilterMan = new OverlapFilterManager();
+    public ModelMaker getCellBuilder() {
+        return modelMaker;
+    }
 
-		cellBuilder = new ModelMaker(this); // builds models...
+    public EntityManager getEntMan() {
+        return entityManager;
+    }
 
-		entMan = new EntityManager();
-		rectMan = new RectManager(this);
+    public FrameBuffer getFbo() {
+        return frameBuffer;
+    }
 
-		mapBuilder = new MapBuilder(this);
+    public GameInputProcessor getGameInput() {
+        return gameInput;
+    }
 
-		Gdx.input.setInputProcessor(gameInput = new GameInputProcessor());
+    public MapBuilder getMapBuilder() {
+        return mapBuilder;
+    }
 
-//		setScreen(new PlayScreen(this));
-		setScreen(new MainMenuScreen(this));
-	}
+    public ModelBatch getMdlBatch() {
+        return modelBatch;
+    }
 
-	public void createNewMainFbo(final int width, final int height) {
-		fbo = new FrameBuffer(Format.RGB888, width, height, true);
-		fbo.getColorBufferTexture().setFilter(TextureFilter.Nearest, TextureFilter.Nearest);
-	}
+    public float getMusicVolume() {
+        return currentMusicVolume;
+    }
 
-	@Override
-	public void dispose() {
-		getScreen().dispose();
+    public OverlapFilterManager getOverlapFilterMan() {
+        return overlapFilterManager;
+    }
 
-		batch.dispose();
-		mdlBatch.dispose();
-		fbo.dispose();
+    public RectManager getRectMan() {
+        return rectManager;
+    }
 
-		assMan.dispose();
-	}
+    public float getSfxVolume() {
+        return currentSfxVolume;
+    }
 
-	public float getAmbientVolume() {
-		return currentAmbientVolume;
-	}
+    public float getTimeSinceLaunch() {
+        return timeSinceLaunch;
+    }
 
-	public AssetsManager getAssMan() {
-		return assMan;
-	}
+    @Override
+    public void render() {
+        final float delta = Gdx.graphics.getDeltaTime();
+        timeSinceLaunch += delta;
 
-	public SpriteBatch getBatch() {
-		return batch;
-	}
+        Gdx.gl.glClearColor(1, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-	public ModelMaker getCellBuilder() {
-		return cellBuilder;
-	}
+        if (getScreen() != null) {
+            getScreen().render(delta);
+        }
+        if (gameInput != null) {
+            gameInput.resetScrolled();
+        }
+    }
 
-	public EntityManager getEntMan() {
-		return entMan;
-	}
+    public void setAmbientVolume(final float currentAmbientVolume) {
+        this.currentAmbientVolume = currentAmbientVolume;
+    }
 
-	public FrameBuffer getFbo() {
-		return fbo;
-	}
+    public void setMusicVolume(final float newMusicVolume) {
+        currentMusicVolume = newMusicVolume;
+    }
 
-	public GameInputProcessor getGameInput() {
-		return gameInput;
-	}
-
-	public MapBuilder getMapBuilder() {
-		return mapBuilder;
-	}
-
-	public ModelBatch getMdlBatch() {
-		return mdlBatch;
-	}
-
-	public float getMusicVolume() {
-		return currentMusicVolume;
-	}
-
-	public OverlapFilterManager getOverlapFilterMan() {
-		return overlapFilterMan;
-	}
-
-	public RectManager getRectMan() {
-		return rectMan;
-	}
-
-	public float getSfxVolume() {
-		return currentSfxVolume;
-	}
-
-	public float getTimeSinceLaunch() {
-		return timeSinceLaunch;
-	}
-
-	@Override
-	public void render() {
-		timeSinceLaunch += Gdx.graphics.getDeltaTime();
-
-		Gdx.gl.glClearColor(1, 0, 0, 1);
-		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
-		getScreen().render(Gdx.graphics.getDeltaTime());
-
-		gameInput.resetScrolled();
-	}
-
-	public void setAmbientVolume(final float currentAmbientVolume) {
-		this.currentAmbientVolume = currentAmbientVolume;
-	}
-
-	public void setMusicVolume(final float newMusicVolume) {
-		this.currentMusicVolume = newMusicVolume;
-	}
-
-	public void setSfxVolume(final float currentSfxVolume) {
-		this.currentSfxVolume = currentSfxVolume;
-	}
+    public void setSfxVolume(final float currentSfxVolume) {
+        this.currentSfxVolume = currentSfxVolume;
+    }
 }

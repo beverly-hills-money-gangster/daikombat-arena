@@ -1,16 +1,16 @@
 gwt {
-    gwtVersion='2.8.2' // Should match the gwt version used for building the gwt backend
-    maxHeapSize="1G" // Default 256m is not enough for gwt compiler. GWT is HUNGRY
-    minHeapSize="1G"
+    gwtVersion = '2.10.0'
+    maxHeapSize = '1G'
+    minHeapSize = '1G'
 
-    src = files(file("src/")) // Needs to be in front of "modules" below.
+    src = files(file('src/'))
     modules 'mysko.pilzhere.fox3d.GdxDefinition'
     devModules 'mysko.pilzhere.fox3d.GdxDefinitionSuperdev'
     project.webAppDirName = 'webapp'
 
     compiler {
-        strict = true;
-        disableCastChecking = true;
+        strict = true
+        disableCastChecking = true
     }
 }
 
@@ -18,39 +18,32 @@ import org.wisepersist.gradle.plugins.gwt.GwtSuperDev
 import org.akhikhl.gretty.AppBeforeIntegrationTestTask
 
 gretty.httpPort = 8080
-gretty.resourceBase = project.buildDir.path + "/gwt/draftOut"
-gretty.contextPath = "/"
-gretty.portPropertiesFileName = "TEMP_PORTS.properties"
+gretty.resourceBase = project.buildDir.path + '/gwt/draftOut'
+gretty.contextPath = '/'
+gretty.portPropertiesFileName = 'TEMP_PORTS.properties'
 
-task startHttpServer () {
+task startHttpServer {
     dependsOn draftCompileGwt
 
     doFirst {
         copy {
-            from "webapp"
+            from 'webapp'
             into gretty.resourceBase
         }
-
         copy {
-            from "war"
+            from 'war'
             into gretty.resourceBase
         }
     }
 }
 
 task beforeRun(type: AppBeforeIntegrationTestTask, dependsOn: startHttpServer) {
-    // The next line allows ports to be reused instead of
-    // needing a process to be manually terminated.
-    file("build/TEMP_PORTS.properties").delete()
-    // Somewhat of a hack; uses Gretty's support for wrapping a task in
-    // a start and then stop of a Jetty server that serves files while
-    // also running the SuperDev code server.
+    file('build/TEMP_PORTS.properties').delete()
     integrationTestTask 'superDev'
-
     interactive false
 }
 
-task superDev (type: GwtSuperDev) {
+task superDev(type: GwtSuperDev) {
     dependsOn startHttpServer
     doFirst {
         gwt.modules = gwt.devModules
@@ -59,18 +52,18 @@ task superDev (type: GwtSuperDev) {
 
 task dist(dependsOn: [clean, compileGwt]) {
     doLast {
-        file("build/dist").mkdirs()
+        file('build/dist').mkdirs()
         copy {
-            from "build/gwt/out"
-            into "build/dist"
+            from 'build/gwt/out'
+            into 'build/dist'
         }
         copy {
-            from "webapp"
-            into "build/dist"
-            }
+            from 'webapp'
+            into 'build/dist'
+        }
         copy {
-            from "war"
-            into "build/dist"
+            from 'war'
+            into 'build/dist'
         }
     }
 }
@@ -84,7 +77,5 @@ task addSource {
 tasks.compileGwt.dependsOn(addSource)
 tasks.draftCompileGwt.dependsOn(addSource)
 
-sourceCompatibility = 1.7
-sourceSets.main.java.srcDirs = [ "src/" ]
-
-eclipse.project.name = appName + "-html"
+sourceSets.main.java.srcDirs = ['src/']
+eclipse.project.name = appName + '-html'
